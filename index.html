@@ -143,6 +143,12 @@ const Calc={
   stretch:{l:'ストレッチ・ヨガ',c:'aer',k:'m',v:2.3,def:20},pilates:{l:'ピラティス',c:'aer',k:'m',v:2.8,def:40},circuit:{l:'サーキット',c:'aer',k:'m',v:5.0,def:30},
   tennis_d:{l:'テニス（ダブルス）',c:'sport',k:'m',v:5.0,def:60},tennis_s:{l:'テニス（シングルス）',c:'sport',k:'m',v:7.0,def:60},badminton:{l:'バドミントン',c:'sport',k:'m',v:4.5,def:60},
   golf_range:{l:'ゴルフ（打ちっぱなし）',c:'sport',k:'m',v:3.5,def:60},golf_half:{l:'ゴルフ（ハーフ）',c:'sport',k:'m',v:4.3,cv:3.5,cart:1,def:120},golf_round:{l:'ゴルフ（ラウンド）',c:'sport',k:'m',v:4.3,cv:3.5,cart:1,def:270},
+  soccer:{l:'サッカー・フットサル',c:'sport',k:'m',v:7.0,def:60},basket:{l:'バスケットボール',c:'sport',k:'m',v:6.0,def:60},volley:{l:'バレーボール',c:'sport',k:'m',v:3.0,def:60},
+  baseball:{l:'野球・ソフトボール',c:'sport',k:'m',v:5.0,def:90},pingpong:{l:'卓球',c:'sport',k:'m',v:4.0,def:60},bowling:{l:'ボウリング',c:'sport',k:'m',v:3.0,def:60},
+  squash:{l:'スカッシュ',c:'sport',k:'m',v:7.0,def:45},rugby:{l:'ラグビー（タッチ）',c:'sport',k:'m',v:6.0,def:60},martial:{l:'格闘技・武道',c:'sport',k:'m',v:5.3,def:60},
+  boxbag:{l:'ボクシング（サンドバッグ）',c:'sport',k:'m',v:3.0,def:30},dance:{l:'ダンス',c:'sport',k:'m',v:4.5,def:60},climb:{l:'クライミング',c:'sport',k:'m',v:5.0,def:60},
+  hike:{l:'ハイキング',c:'sport',k:'m',v:5.3,def:120},ski:{l:'スキー・スノーボード',c:'sport',k:'m',v:5.0,def:180},skate:{l:'スケート',c:'sport',k:'m',v:5.0,def:60},
+  surf:{l:'サーフィン・SUP',c:'sport',k:'m',v:3.0,def:90},jumprope:{l:'縄跳び',c:'sport',k:'m',v:8.0,def:15},rowing:{l:'ローイングマシン',c:'sport',k:'m',v:4.8,def:30},
   pose:{l:'ポージング練習',c:'other',k:'k',v:3.0,def:30,athlete:1},
   other:{l:'その他（強度で入力）',c:'other',k:'o',def:30},other_kcal:{l:'その他（kcalで入力）',c:'other',k:'d',def:0},
   /* 旧データ互換（表示しない）：過去の記録の計算は変えない */
@@ -317,7 +323,7 @@ V.exercise=()=>{const d=day(),x=T.ex,ex=Calc.EX[x.type]||{},w=d.weight||curWeigh
  return `<div class="scr">${hdr('運動の記録','main')}<div class="body">${recSeg('exercise')}
  ${rc.length?`<div class="lbl" style="margin-top:8px">最近使った種目</div><div class="wrap">${rc.map(k=>`<button class="chip" data-a="exquick" data-v="${k}" aria-pressed="${x.type===k}">${Calc.EX[k].l}</button>`).join('')}</div>`:''}
  <div class="card"><div class="lbl">分類</div><div class="wrap">${CATS.map(c=>`<button class="chip" data-a="excat" data-v="${c[0]}" aria-pressed="${x.cat===c[0]}">${c[1]}</button>`).join('')}</div>
- <div class="lbl" style="margin-top:14px">種目</div><div class="wrap">${list.map(k=>`<button class="chip" data-a="extype" data-v="${k}" aria-pressed="${x.type===k}">${Calc.EX[k].l}</button>`).join('')}${x.cat==='other'?cust.map((c,i)=>`<button class="chip" data-a="excust" data-v="${i}">${esc(c.name)}</button>`).join(''):''}</div>
+ <div class="lbl" style="margin-top:14px">種目</div>${x.cat==='sport'?`<select id="e_sel" data-sel="1" class="sel">${list.map(k=>`<option value="${k}"${x.type===k?' selected':''}>${Calc.EX[k].l}</option>`).join('')}</select>`:`<div class="wrap">${list.map(k=>`<button class="chip" data-a="extype" data-v="${k}" aria-pressed="${x.type===k}">${Calc.EX[k].l}</button>`).join('')}${x.cat==='other'?cust.map((c,i)=>`<button class="chip" data-a="excust" data-v="${i}">${esc(c.name)}</button>`).join(''):''}</div>`}
  ${ex.cart?`<div class="lbl" style="margin-top:14px">移動のしかた</div><div class="seg" style="grid-template-columns:1fr 1fr"><button data-a="excart" data-v="0" aria-pressed="${!x.cart}">歩き（担ぐ・引く）</button><button data-a="excart" data-v="1" aria-pressed="${!!x.cart}">カート</button></div>`:''}
  ${x.type==='other'?`<div class="lbl" style="margin-top:14px">名前（任意・次回から候補に出ます）</div><input id="e_name" type="text" placeholder="例：クライミング" value="${esc(x.name)}"><div class="lbl" style="margin-top:12px">強さ</div><div class="seg" style="grid-template-columns:repeat(3,1fr)">${Object.keys(Calc.LV).map(k=>`<button data-a="exlevel" data-v="${k}" aria-pressed="${x.level===k}">${Calc.LV[k].l}</button>`).join('')}</div>`:''}
  ${x.type==='other_kcal'?`<div class="lbl" style="margin-top:14px">消費 kcal（ウォッチ等の値）</div><input id="e_kcal" type="number" inputmode="decimal" value="${esc(x.kcal)}" placeholder="例：350">`:`<div class="lbl" style="margin-top:14px">時間（分）</div>${stepper('e_min',x.min,5)}`}
@@ -471,6 +477,7 @@ document.addEventListener('click',e=>{
  const a=e.target.closest('[data-a]');if(a&&A[a.dataset.a]){if(a.dataset.a!=='reset')T.resetStep=0;Promise.resolve(A[a.dataset.a](a.dataset.v,a)).catch(x=>console.error(x))}
 });
 document.addEventListener('change',e=>{const t=e.target;
+ if(t.dataset.sel&&t.id==='e_sel'){A.extype(t.value);return}
  if(t.dataset.chk){T['c_'+t.dataset.chk]=t.checked;draw();return}
  if(t.id==='e_steps'){const d=day();d.steps=Math.max(0,+t.value||0);save.day(d.id)}
  if(t.id==='e_min')T.ex.min=+t.value||T.ex.min;
