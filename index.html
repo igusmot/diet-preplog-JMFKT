@@ -124,6 +124,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{ou
 .tabbar{padding-bottom:env(safe-area-inset-bottom);height:calc(64px + env(safe-area-inset-bottom))}
 .foot{padding-bottom:calc(14px + env(safe-area-inset-bottom))}
 body{background:var(--bg)}
+@media (min-width:900px){body{background:#080b0e}.stage{padding:28px 0}.phone{max-width:480px;height:min(880px,calc(100vh - 56px));height:min(880px,calc(100dvh - 56px));border-radius:28px;border:1px solid var(--ln);box-shadow:0 24px 70px rgba(0,0,0,.6)}}
 </style></head><body>
 <div class="stage"><div class="phone"><div id="app"></div></div></div>
 <script>
@@ -134,10 +135,29 @@ const Calc={
  bmr(w,h,a,sex){h=h||Calc.H;a=a||Calc.A;return 10*w+6.25*h-5*a+(sex==='f'?-161:5)},
  baseNeat(w,steps,o){o=o||{};const b=Calc.bmr(w,o.h,o.a,o.sex),d=45*(steps-8000)/1000;
   return {low:Math.floor(b+Calc.NL+d),high:Math.floor(b+Calc.NH+d),bmr:b}},
- KPM:{legs:6.7,upper:3.7,run:9.2,pose:3.0,golf:2.0,walk:3.0},
- exKcal(list){return Math.floor(list.reduce((s,e)=>s+(Calc.KPM[e.type]||0)*e.min,0)+1e-6)},
+ /* 種目表: kind 'k'=1分あたりkcal固定 / 'm'=MET方式 (MET-1)×体重×時間×1.05。METは公開の運動強度一覧の値以下に丸めた「少なめ」採用値 */
+ EX:{
+  legs:{l:'脚',c:'str',k:'k',v:6.7,def:60},back:{l:'背中',c:'str',k:'k',v:3.7,def:60},chest:{l:'胸',c:'str',k:'k',v:3.7,def:60},
+  shoulder:{l:'肩',c:'str',k:'k',v:3.0,def:45},arm:{l:'腕',c:'str',k:'k',v:3.0,def:45},abs:{l:'腹',c:'str',k:'k',v:3.0,def:30},full:{l:'全身',c:'str',k:'k',v:5.0,def:60},
+  walk:{l:'ウォーキング',c:'aer',k:'m',v:3.0,def:30},run:{l:'ランニング',c:'aer',k:'m',v:8.0,def:30},bike:{l:'サイクリング',c:'aer',k:'m',v:5.5,def:30},swim:{l:'水泳',c:'aer',k:'m',v:5.5,def:30},
+  stretch:{l:'ストレッチ・ヨガ',c:'aer',k:'m',v:2.3,def:20},pilates:{l:'ピラティス',c:'aer',k:'m',v:2.8,def:40},circuit:{l:'サーキット',c:'aer',k:'m',v:5.0,def:30},
+  tennis_d:{l:'テニス（ダブルス）',c:'sport',k:'m',v:5.0,def:60},tennis_s:{l:'テニス（シングルス）',c:'sport',k:'m',v:7.0,def:60},badminton:{l:'バドミントン',c:'sport',k:'m',v:4.5,def:60},
+  golf_range:{l:'ゴルフ（打ちっぱなし）',c:'sport',k:'m',v:3.5,def:60},golf_half:{l:'ゴルフ（ハーフ）',c:'sport',k:'m',v:4.3,cv:3.5,cart:1,def:120},golf_round:{l:'ゴルフ（ラウンド）',c:'sport',k:'m',v:4.3,cv:3.5,cart:1,def:270},
+  pose:{l:'ポージング練習',c:'other',k:'k',v:3.0,def:30,athlete:1},
+  other:{l:'その他（強度で入力）',c:'other',k:'o',def:30},other_kcal:{l:'その他（kcalで入力）',c:'other',k:'d',def:0},
+  /* 旧データ互換（表示しない）：過去の記録の計算は変えない */
+  upper:{l:'脚以外の筋トレ',c:'hid',k:'k',v:3.7},golf:{l:'ゴルフ',c:'hid',k:'k',v:2.0}
+ },
+ LV:{light:{l:'軽い',v:2.0},normal:{l:'ふつう',v:3.0},hard:{l:'きつい',v:6.0}},
+ WATCH:0.8,
+ oneKcal(e,w){const x=Calc.EX[e.type];if(!x)return 0;
+  if(x.k==='k')return x.v*e.min;
+  if(x.k==='m'){const v=(e.cart&&x.cart)?x.cv:x.v;return (v-1)*w*(e.min/60)*1.05}
+  if(x.k==='o'){const v=(Calc.LV[e.level]||Calc.LV.normal).v;return (v-1)*w*(e.min/60)*1.05}
+  if(x.k==='d')return (e.kcalIn||0)*Calc.WATCH;return 0},
+ exKcal(list,w){w=w||65;return Math.max(0,Math.floor(list.reduce((s,e)=>s+Calc.oneKcal(e,w),0)+1e-6))},
  foodKcal(x){return Math.ceil(x-1e-6)},
- dayCalc(w,steps,ex,under,o){o=o||{};const b=Calc.baseNeat(w,steps,o),e=Calc.exKcal(ex);
+ dayCalc(w,steps,ex,under,o){o=o||{};const b=Calc.baseNeat(w,steps,o),e=Calc.exKcal(ex,w);
   const lo=b.low+e,hi=b.high+e,raw=lo-under,floor=Math.ceil(b.bmr);
   let t=raw,below=raw<floor;
   if(below&&o.mode!=='athlete')t=floor;
@@ -155,9 +175,17 @@ const TESTS=[
  ['70kg/8000歩 低高',()=>{const b=Calc.baseNeat(70,8000);return b.low===1950&&b.high===2050}],
  ['75kg/8000歩 低高',()=>{const b=Calc.baseNeat(75,8000);return b.low===2000&&b.high===2100}],
  ['脚60分=402',()=>Calc.exKcal([{type:'legs',min:60}])===402],
- ['背中80分=296',()=>Calc.exKcal([{type:'upper',min:80}])===296],
- ['66kg/1万歩/背中80分 下限2,296',()=>Calc.dayCalc(66,10000,[{type:'upper',min:80}],0).low===2296],
- ['66kg/1万歩/背中80分 上限2,396',()=>Calc.dayCalc(66,10000,[{type:'upper',min:80}],0).high===2396],
+ ['背中80分=296',()=>Calc.exKcal([{type:'back',min:80}])===296],
+ ['旧データ(脚以外)80分=296',()=>Calc.exKcal([{type:'upper',min:80}])===296],
+ ['歩き30分 65kg=68',()=>Calc.exKcal([{type:'walk',min:30}],65)===68],
+ ['ゴルフ ラウンド270分(歩き) 65kg=1013',()=>Calc.exKcal([{type:'golf_round',min:270}],65)===1013],
+ ['ゴルフ ラウンド270分(カート) 65kg=767',()=>Calc.exKcal([{type:'golf_round',min:270,cart:true}],65)===767],
+ ['ゴルフ 打ちっぱなし60分 65kg=170',()=>Calc.exKcal([{type:'golf_range',min:60}],65)===170],
+ ['その他(ふつう)60分 65kg=136',()=>Calc.exKcal([{type:'other',min:60,level:'normal'}],65)===136],
+ ['その他(kcal直接500)=400(×0.8)',()=>Calc.exKcal([{type:'other_kcal',min:0,kcalIn:500}])===400],
+ ['体重が重いほど増える(MET方式)',()=>Calc.exKcal([{type:'run',min:30}],80)>Calc.exKcal([{type:'run',min:30}],60)],
+ ['66kg/1万歩/背中80分 下限2,296',()=>Calc.dayCalc(66,10000,[{type:'back',min:80}],0).low===2296],
+ ['66kg/1万歩/背中80分 上限2,396',()=>Calc.dayCalc(66,10000,[{type:'back',min:80}],0).high===2396],
  ['65kg/脚60分/アンダー300 目標2,002',()=>Calc.dayCalc(65,8000,[{type:'legs',min:60}],300).target===2002],
  ['食品は切り上げ 80.2→81',()=>Calc.foodKcal(80.2)===81],
  ['食品 浮動小数ガード 80.0000001→80',()=>Calc.foodKcal(80.0000001)===80],
@@ -194,7 +222,7 @@ const DB=(()=>{
  }})();
 /* ===== 状態 ===== */
 const S={profile:null,settings:{id:'s',defaultSteps:8000,under:300,conservative:true},goal:null,consent:null,days:{},meta:{id:'m'}};
-const T={food:{name:'',kcal:''},ex:{type:'legs',min:60},w:'',setup:{sex:'m',age:27,height:173.5,weight:65},goal:{target:63.5,date:''},chat:[],resetStep:0,msg:''};
+const T={food:{name:'',kcal:''},ex:{cat:'str',type:'legs',min:60,cart:false,name:'',level:'normal',kcal:''},w:'',setup:{sex:'m',age:27,height:173.5,weight:65},goal:{target:63.5,date:''},chat:[],resetStep:0,msg:''};
 async function load(){
  S.profile=(await DB.all('profile'))[0]||null;
  S.settings=(await DB.all('settings'))[0]||S.settings;
@@ -277,12 +305,25 @@ V.food=()=>{const d=day();return `<div class="scr">${hdr('食事の記録','main
  <div class="lbl" style="margin-top:8px">よく使う食品</div><div class="wrap">${PRESET.map((p,i)=>`<button class="chip" data-a="preset" data-v="${i}">${p[0]} ${p[1]}</button>`).join('')}</div>
  <div class="card"><div class="lbl">手入力</div><div style="display:grid;grid-template-columns:1fr 96px;gap:8px;margin-top:6px"><input id="f_name" type="text" placeholder="食品名" value="${esc(T.food.name)}"><input id="f_kcal" type="number" inputmode="decimal" placeholder="kcal" value="${esc(T.food.kcal)}"></div><button class="btn" style="margin-top:8px" data-a="addfood">追加</button><p class="note">小数は切り上げて記録します。</p></div>
  <div class="card"><div class="lbl">今日の食事　合計 <b class="mono">${n0(eaten(d))}</b> kcal</div>${d.foods.length?d.foods.map((f,i)=>`<div class="it"><span class="n">${esc(f.name)} <small>${f.kcal}kcal</small></span><span class="k"><button class="x" data-a="qty" data-i="${i}" data-d="-1" aria-label="減らす">−</button>×${f.qty}<button class="x" data-a="qty" data-i="${i}" data-d="1" aria-label="増やす">＋</button><button class="x" data-a="delfood" data-i="${i}" aria-label="削除">✕</button></span></div>`).join(''):'<div class="empty">まだ記録がありません</div>'}</div></div>${tabs()}</div>`};
-const EXN={legs:'脚トレ',upper:'脚以外の筋トレ',run:'ランニング',pose:'ポージング',golf:'ゴルフ',walk:'ウォーキング'};
-V.exercise=()=>{const d=day();return `<div class="scr">${hdr('運動の記録','main')}<div class="body">${recSeg('exercise')}
- <div class="card"><div class="lbl">種目</div><div class="wrap">${Object.keys(EXN).map(k=>`<button class="chip" data-a="extype" data-v="${k}" aria-pressed="${T.ex.type===k}">${EXN[k]}</button>`).join('')}</div>
- <div class="lbl" style="margin-top:12px">時間（分）</div>${stepper('e_min',T.ex.min,5)}<p class="note">${Calc.KPM[T.ex.type]} kcal/分 → <b class="mono">${Calc.exKcal([{type:T.ex.type,min:T.ex.min}])}</b> kcal（切り捨て）</p><button class="btn" data-a="addex">追加</button></div>
+const CATS=[['str','筋トレ'],['aer','有酸素'],['sport','スポーツ'],['other','その他']];
+const exLabel=e=>{const x=Calc.EX[e.type]||{l:e.type};let n=x.l;if(e.type==='other'||e.type==='other_kcal')n=(e.name?e.name:'その他');if(e.cart&&x.cart)n+='（カート）';return n};
+const recentEx=()=>{const ids=Object.keys(S.days).sort().reverse(),out=[];for(const k of ids){for(const e of S.days[k].exercises){if(Calc.EX[e.type]&&Calc.EX[e.type].c!=='hid'&&!out.includes(e.type)&&e.type!=='other'&&e.type!=='other_kcal')out.push(e.type);if(out.length>=5)return out}}return out};
+V.exercise=()=>{const d=day(),x=T.ex,ex=Calc.EX[x.type]||{},w=d.weight||curWeight();
+ const list=Object.keys(Calc.EX).filter(k=>Calc.EX[k].c===x.cat&&(!Calc.EX[k].athlete||S.settings.mode==='athlete'));
+ const rc=recentEx(),cust=(S.settings.customEx||[]);
+ const entry={type:x.type,min:x.min,cart:x.cart,level:x.level,kcalIn:+x.kcal||0};
+ const est=Calc.exKcal([entry],w);
+ const note=ex.k==='k'?`${ex.v} kcal/分（実績値ベース）`:ex.k==='m'?`MET ${(x.cart&&ex.cart)?ex.cv:ex.v}（体重 ${w.toFixed(1)}kg で計算）`:ex.k==='o'?`MET ${Calc.LV[x.level].v}（体重 ${w.toFixed(1)}kg で計算）`:`入力したkcalの80%を採用（ウォッチ等は多めに出るため）`;
+ return `<div class="scr">${hdr('運動の記録','main')}<div class="body">${recSeg('exercise')}
+ ${rc.length?`<div class="lbl" style="margin-top:8px">最近使った種目</div><div class="wrap">${rc.map(k=>`<button class="chip" data-a="exquick" data-v="${k}" aria-pressed="${x.type===k}">${Calc.EX[k].l}</button>`).join('')}</div>`:''}
+ <div class="card"><div class="lbl">分類</div><div class="wrap">${CATS.map(c=>`<button class="chip" data-a="excat" data-v="${c[0]}" aria-pressed="${x.cat===c[0]}">${c[1]}</button>`).join('')}</div>
+ <div class="lbl" style="margin-top:14px">種目</div><div class="wrap">${list.map(k=>`<button class="chip" data-a="extype" data-v="${k}" aria-pressed="${x.type===k}">${Calc.EX[k].l}</button>`).join('')}${x.cat==='other'?cust.map((c,i)=>`<button class="chip" data-a="excust" data-v="${i}">${esc(c.name)}</button>`).join(''):''}</div>
+ ${ex.cart?`<div class="lbl" style="margin-top:14px">移動のしかた</div><div class="seg" style="grid-template-columns:1fr 1fr"><button data-a="excart" data-v="0" aria-pressed="${!x.cart}">歩き（担ぐ・引く）</button><button data-a="excart" data-v="1" aria-pressed="${!!x.cart}">カート</button></div>`:''}
+ ${x.type==='other'?`<div class="lbl" style="margin-top:14px">名前（任意・次回から候補に出ます）</div><input id="e_name" type="text" placeholder="例：クライミング" value="${esc(x.name)}"><div class="lbl" style="margin-top:12px">強さ</div><div class="seg" style="grid-template-columns:repeat(3,1fr)">${Object.keys(Calc.LV).map(k=>`<button data-a="exlevel" data-v="${k}" aria-pressed="${x.level===k}">${Calc.LV[k].l}</button>`).join('')}</div>`:''}
+ ${x.type==='other_kcal'?`<div class="lbl" style="margin-top:14px">消費 kcal（ウォッチ等の値）</div><input id="e_kcal" type="number" inputmode="decimal" value="${esc(x.kcal)}" placeholder="例：350">`:`<div class="lbl" style="margin-top:14px">時間（分）</div>${stepper('e_min',x.min,5)}`}
+ <p class="note">${note} → <b class="mono">${est}</b> kcal（切り捨て）</p><button class="btn" data-a="addex">追加</button></div>
  <div class="card"><div class="lbl">歩数</div>${stepper('e_steps',d.steps,500)}<p class="note">既定は設定画面で変更できます。8,000歩未満の係数は推定です。</p></div>
- <div class="card"><div class="lbl">今日の運動</div>${d.exercises.length?d.exercises.map((e,i)=>`<div class="it"><span class="n">${EXN[e.type]} <small>${e.min}分 / ${Calc.exKcal([e])}kcal</small></span><button class="x" data-a="delex" data-i="${i}" aria-label="削除">✕</button></div>`).join(''):'<div class="empty">まだ記録がありません</div>'}</div></div>${tabs()}</div>`};
+ <div class="card"><div class="lbl">今日の運動　合計 <b class="mono">${n0(Calc.exKcal(d.exercises,w))}</b> kcal</div>${d.exercises.length?d.exercises.map((e,i)=>`<div class="it"><span class="n">${esc(exLabel(e))} <small>${e.type==='other_kcal'?'':e.min+'分 / '}${Calc.exKcal([e],w)}kcal</small></span><button class="x" data-a="delex" data-i="${i}" aria-label="削除">✕</button></div>`).join(''):'<div class="empty">まだ記録がありません</div>'}</div></div>${tabs()}</div>`};
 function chart(){const ids=Object.keys(S.days).filter(k=>S.days[k].weight).sort().slice(-30);if(ids.length<2)return '<div class="empty">2日以上の体重が入るとグラフが出ます</div>';
  const ws=ids.map(k=>S.days[k].weight),tg=S.goal?S.goal.target:null,all=tg?ws.concat(tg):ws,mn=Math.min(...all)-.3,mx=Math.max(...all)+.3,W=330,H=170,x=i=>10+i*(W-20)/(ids.length-1),y=v=>H-14-(v-mn)/(mx-mn)*(H-28);
  const av=ws.map((_,i)=>Calc.avg7(ws.slice(0,i+1)));
@@ -373,12 +414,12 @@ function exportData(){const o={app:'preplog',v:1,at:new Date().toISOString(),pro
 function sanitize(o){const num=(v,d)=>{v=Number(v);return Number.isFinite(v)?v:d},DR=/^\d{4}-\d{2}-\d{2}$/,str=(v,n)=>String(v==null?'':v).slice(0,n||60);
  const r={profile:null,settings:{id:'s',defaultSteps:8000,under:300,conservative:true},goal:null,consent:null,days:[]};
  if(o.profile)r.profile={id:'me',sex:o.profile.sex==='f'?'f':'m',age:num(o.profile.age,27),height:num(o.profile.height,173.5),weight:num(o.profile.weight,65)};
- if(o.settings){r.settings.defaultSteps=Math.max(0,num(o.settings.defaultSteps,8000));r.settings.under=[0,100,200,300,400,500].includes(+o.settings.under)?+o.settings.under:300;if(o.settings.mode==='athlete')r.settings.mode='athlete'}
+ if(o.settings){r.settings.customEx=(Array.isArray(o.settings.customEx)?o.settings.customEx:[]).filter(c=>c&&Calc.LV[c.level]).slice(0,30).map(c=>({name:str(c.name,30),level:c.level}));r.settings.defaultSteps=Math.max(0,num(o.settings.defaultSteps,8000));r.settings.under=[0,100,200,300,400,500].includes(+o.settings.under)?+o.settings.under:300;if(o.settings.mode==='athlete')r.settings.mode='athlete'}
  if(o.goal&&DR.test(str(o.goal.date,10)))r.goal={id:'g',target:num(o.goal.target,65),date:o.goal.date};
  if(o.consent&&o.consent.ok===true)r.consent={id:'c',ok:true,at:str(o.consent.at,40),maint:!!o.consent.maint};
  (Array.isArray(o.days)?o.days:[]).forEach(d=>{if(!d||!DR.test(str(d.id,10)))return;
   r.days.push({id:d.id,weight:d.weight==null?null:num(d.weight,null),steps:Math.max(0,num(d.steps,8000)),under:[0,100,200,300,400,500].includes(+d.under)?+d.under:300,
-   exercises:(Array.isArray(d.exercises)?d.exercises:[]).filter(e=>e&&Calc.KPM[e.type]!==undefined).map(e=>({type:e.type,min:Math.max(0,num(e.min,0))})),
+   exercises:(Array.isArray(d.exercises)?d.exercises:[]).filter(e=>e&&Calc.EX[e.type]!==undefined).map(e=>({type:e.type,min:Math.max(0,num(e.min,0)),cart:!!e.cart,level:Calc.LV[e.level]?e.level:'normal',name:str(e.name,30),kcalIn:Math.max(0,num(e.kcalIn,0))})),
    foods:(Array.isArray(d.foods)?d.foods:[]).filter(f=>f).map(f=>({name:str(f.name),kcal:Math.max(0,num(f.kcal,0)),qty:Math.max(1,num(f.qty,1))}))})});
  return r}
 function importFile(e){const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=async()=>{try{const o=JSON.parse(r.result);if(o.app!=='preplog')throw 0;
@@ -400,8 +441,18 @@ const A={
  async addfood(){const n=val('f_name').trim(),k=+val('f_kcal');if(!n||!(k>0)){T.msg='';return}const d=day();d.foods.push({name:n,kcal:Calc.foodKcal(k),qty:1});T.food={name:'',kcal:''};await save.day(d.id);draw()},
  async qty(v,el){const d=day(),f=d.foods[+el.dataset.i];f.qty=Math.max(1,f.qty+ +el.dataset.d);await save.day(d.id);draw()},
  async delfood(v,el){const d=day();d.foods.splice(+el.dataset.i,1);await save.day(d.id);draw()},
- extype(v){T.ex.min=+val('e_min')||T.ex.min;T.ex.type=v;draw()},
- async addex(){const d=day();T.ex.min=Math.max(1,+val('e_min')||T.ex.min);d.exercises.push({type:T.ex.type,min:T.ex.min});await save.day(d.id);draw()},
+ excat(v){T.ex.min=+val('e_min')||T.ex.min;T.ex.cat=v;const f=Object.keys(Calc.EX).find(k=>Calc.EX[k].c===v&&(!Calc.EX[k].athlete||S.settings.mode==='athlete'));if(!(Calc.EX[T.ex.type]&&Calc.EX[T.ex.type].c===v)){T.ex.type=f;T.ex.min=Calc.EX[f].def||30;T.ex.cart=false}draw()},
+ extype(v){if(T.ex.type==='other_kcal')T.ex.kcal=val('e_kcal');T.ex.type=v;T.ex.min=Calc.EX[v].def||30;T.ex.cart=false;draw()},
+ exquick(v){T.ex.cat=Calc.EX[v].c;A.extype(v)},
+ excart(v){T.ex.min=+val('e_min')||T.ex.min;T.ex.cart=v==='1';draw()},
+ exlevel(v){T.ex.min=+val('e_min')||T.ex.min;T.ex.level=v;draw()},
+ excust(v){const c=(S.settings.customEx||[])[+v];if(!c)return;T.ex.type='other';T.ex.name=c.name;T.ex.level=c.level;T.ex.min=30;draw()},
+ async addex(){const d=day(),x=T.ex;let e;
+  if(x.type==='other_kcal'){const k=+val('e_kcal');if(!(k>0))return;e={type:'other_kcal',min:0,kcalIn:k,name:T.ex.name||''}}
+  else{x.min=Math.max(1,+val('e_min')||x.min);e={type:x.type,min:x.min};if(Calc.EX[x.type].cart)e.cart=!!x.cart;
+   if(x.type==='other'){e.level=x.level;e.name=(val('e_name')||'').trim().slice(0,30);x.name=e.name;
+    if(e.name){S.settings.customEx=S.settings.customEx||[];const i=S.settings.customEx.findIndex(c=>c.name===e.name);if(i<0)S.settings.customEx.push({name:e.name,level:e.level});else S.settings.customEx[i].level=e.level;await save.settings()}}}
+  d.exercises.push(e);T.ex.name='';T.ex.kcal='';await save.day(d.id);draw()},
  async delex(v,el){const d=day();d.exercises.splice(+el.dataset.i,1);await save.day(d.id);draw()},
  async addw(){const w=+val('w_in');if(!(w>20&&w<300))return;const d=day();d.weight=Math.round(w*10)/10;T.w='';await save.day(d.id);draw()},
  ask(v){const q={left:'今日あと何を食べる？',stall:'体重が停滞してる',ex:'運動した分は食べていい？',floor:'基礎代謝を下回っていい？',protein:'たんぱく質はどれくらい？',water:'水分は？',deadline:'期限に間に合う？',pace:'ペースは大丈夫？'}[v];T.chat.push({me:1,t:q},{t:coachReply(v)});draw();const b=document.querySelector('.body');if(b)b.scrollTop=b.scrollHeight},
@@ -424,7 +475,7 @@ document.addEventListener('change',e=>{const t=e.target;
  if(t.id==='e_steps'){const d=day();d.steps=Math.max(0,+t.value||0);save.day(d.id)}
  if(t.id==='e_min')T.ex.min=+t.value||T.ex.min;
 });
-document.addEventListener('input',e=>{const t=e.target;if(t.id==='f_name')T.food.name=t.value;if(t.id==='f_kcal')T.food.kcal=t.value;if(t.id==='w_in')T.w=t.value;if(t.id==='g_target')T.goal.target=+t.value;if(t.id==='g_date')T.goal.date=t.value});
+document.addEventListener('input',e=>{const t=e.target;if(t.id==='f_name')T.food.name=t.value;if(t.id==='f_kcal')T.food.kcal=t.value;if(t.id==='w_in')T.w=t.value;if(t.id==='e_name')T.ex.name=t.value;if(t.id==='e_kcal')T.ex.kcal=t.value;if(t.id==='g_target')T.goal.target=+t.value;if(t.id==='g_date')T.goal.date=t.value});
 document.addEventListener('change',e=>{const t=e.target;if(t.id==='g_target'||t.id==='g_date'){T.goal.target=+val('g_target')||T.goal.target;T.goal.date=val('g_date');draw()}});
 /* ===== 起動 ===== */
 if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
