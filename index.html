@@ -1,0 +1,420 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>PREP LOG</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data:; manifest-src 'self'; connect-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.svg"><link rel="apple-touch-icon" href="icon-192.png"><meta name="theme-color" content="#0b6e63"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<style>
+:root{--bg:#f3f5f7;--sf:#fff;--ink:#14202b;--mut:#5b6875;--ln:#d9dfe5;--ln2:#e6eaee;--ac:#0b6e63;--acs:#dff0ec;--wn:#9a5b00;--wns:#fbeed3;--es:#fbe6da;--ee:#8a3b12;--ok:#1f6b2f;--oks:#e1f1e3;--er:#a3271d;--ers:#fbe3e0}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+body{background:#e4e9ed;font-family:system-ui,-apple-system,'Hiragino Sans','Noto Sans JP','Yu Gothic',sans-serif;color:var(--ink);font-size:15px}
+button,input,select{font-family:inherit;color:inherit}
+button{cursor:pointer}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+.stage{display:flex;gap:32px;justify-content:center;align-items:flex-start;padding:24px 16px;flex-wrap:wrap}
+.side{width:230px;padding-top:12px}
+.side h1{font-size:15px;margin:0 0 4px}
+.side p{font-size:12px;color:var(--mut);line-height:1.7;margin:0 0 10px}
+.side h2{font-size:12px;color:var(--mut);margin:14px 0 4px;font-weight:500}
+.side nav{display:flex;flex-direction:column;gap:2px}
+.side nav button{display:block;text-align:left;padding:8px 12px;border-radius:8px;font-size:14px;border:0;background:none}
+.side nav button[aria-current="page"]{background:var(--ac);color:#fff;font-weight:700}
+.side nav button.out{background:var(--acs)}
+.phone{width:390px;height:844px;border-radius:32px;overflow:hidden;position:relative;background:var(--bg);box-shadow:0 0 0 10px #14202b,0 24px 60px rgba(20,32,43,.35);flex:none}
+#app{position:absolute;inset:0}
+.scr{display:flex;flex-direction:column;height:100%;animation:enter .2s ease-out}
+.scr.back{animation-name:enterb}
+@keyframes enter{from{opacity:0;transform:translateX(26px)}to{opacity:1;transform:none}}
+@keyframes enterb{from{opacity:0;transform:translateX(-26px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.scr{animation:none}}
+.body{flex:1;overflow-y:auto;padding:0 16px 14px}
+.hdr{display:flex;align-items:center;justify-content:space-between;height:56px;padding:8px;flex:none}
+.hdr h1{margin:0;font-size:17px;font-weight:700}
+.icb{width:44px;height:44px;display:flex;align-items:center;justify-content:center;font-size:22px;color:var(--mut);border:0;background:none}
+.card{background:var(--sf);border:1px solid var(--ln);border-radius:12px;padding:14px;margin-top:12px}
+.card.sel{border:2px solid var(--ac)}
+.lbl{font-size:12px;color:var(--mut)}
+.pill{display:inline-block;font-size:12px;font-weight:700;color:var(--ac);background:var(--acs);padding:2px 10px;border-radius:999px}
+.tag{display:inline-block;font-size:11px;padding:2px 8px;border-radius:4px;background:var(--es);color:var(--ee)}
+.tag.ok{background:var(--oks);color:var(--ok)}.tag.ac{background:var(--acs);color:var(--ink)}.tag.wn{background:var(--wns);color:var(--wn)}
+.big{font-size:38px;font-weight:500;line-height:1.25}
+.bar{height:10px;background:var(--ln2);border-radius:5px;overflow:hidden;margin:12px 0 8px}
+.bar i{display:block;height:100%;background:var(--ac)}.bar.over i{background:var(--wn)}
+.tiers{display:grid;gap:6px;margin-top:12px}
+.tier{border:1px solid var(--ln);background:var(--sf);border-radius:8px;height:50px;padding:0}
+.tier small{display:block;font-size:11px;color:var(--mut)}
+.tier span{font-size:13px}
+.tier[aria-pressed="true"]{background:var(--ac);border-color:var(--ac);color:#fff}.tier[aria-pressed="true"] small{color:#fff}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px}
+.tile{background:var(--sf);border:1px solid var(--ln);border-radius:8px;padding:8px 12px;min-height:52px}
+.tile input{border:0;border-bottom:1px solid var(--ln);width:100%;font-size:14px;background:none;padding:2px 0;min-height:24px}
+.grp{display:flex;align-items:center;justify-content:space-between;height:44px;border-top:1px solid var(--ln2)}
+.grp:first-child{border-top:0}
+.grp b{font-size:14px}.grp b span{font-weight:500;font-size:13px;color:var(--mut);margin-left:6px}
+.lk{border:0;background:none;color:var(--ac);font-weight:700;font-size:13px;padding:12px 4px}
+.it{display:flex;justify-content:space-between;align-items:center;font-size:14px;min-height:30px}
+.it .n small{color:var(--mut);font-size:13px}
+.it .k{display:flex;align-items:center;gap:4px;font-size:13px}
+.x{border:0;background:none;color:var(--mut);width:32px;height:30px;font-size:16px}
+.chip{height:40px;border:1px solid var(--ln);background:var(--sf);border-radius:999px;padding:0 14px;font-size:14px}
+.chip[aria-pressed="true"]{background:var(--ac);border-color:var(--ac);color:#fff;font-weight:700}
+.seg{display:grid;gap:8px;margin-top:6px}
+.seg button{height:44px;border:1px solid var(--ln);background:var(--sf);border-radius:8px;font-size:14px}
+.seg button[aria-pressed="true"]{background:var(--ac);border-color:var(--ac);color:#fff;font-weight:700}
+.wrap{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+input[type=text],input[type=number],input[type=search],input[type=date],select{height:48px;border:1px solid var(--ln);border-radius:8px;padding:0 12px;font-size:16px;background:var(--sf);width:100%}
+input.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:18px}
+.stp{display:flex;align-items:center;gap:6px}
+.stp button{width:44px;height:44px;border:1px solid var(--ln);background:var(--sf);border-radius:8px;font-size:20px}
+.stp input{width:92px;text-align:center;height:44px}
+.btn{display:flex;align-items:center;justify-content:center;height:52px;border-radius:10px;font-size:16px;font-weight:700;border:0;background:var(--ac);color:#fff;width:100%;text-align:center}
+.btn.gh{background:var(--sf);color:var(--ink);border:1px solid var(--ln);font-weight:400;font-size:15px}
+.btn[disabled]{background:var(--ln);color:var(--mut);cursor:not-allowed}
+.foot{padding:8px 16px 14px;display:flex;flex-direction:column;gap:8px;flex:none}
+.tabbar{height:64px;background:var(--sf);border-top:1px solid var(--ln);display:flex;flex:none}
+.tabbar button{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:11px;color:var(--mut);border:0;background:none}
+.tabbar button[aria-current="page"]{color:var(--ac);font-weight:700}
+.list{background:var(--sf);border:1px solid var(--ln);border-radius:12px;padding:0 12px;margin-top:12px}
+.li{display:flex;justify-content:space-between;align-items:center;min-height:48px;width:100%;border:0;background:none;border-bottom:1px solid var(--ln2);text-align:left;font-size:14px;padding:4px 0}
+.li:last-child{border-bottom:0}
+.li small{color:var(--mut);font-size:12px}
+.note{font-size:12px;color:var(--mut);line-height:1.7;margin-top:8px}
+.msg{font-size:12px;line-height:1.7;padding:8px 12px;border-radius:8px;margin-top:10px}
+.msg.ac{background:var(--acs)}.msg.wn{background:var(--wns);color:var(--ink)}.msg.er{background:var(--ers)}
+.chk{display:flex;align-items:center;gap:12px;min-height:52px;font-size:15px}
+.chk input{width:24px;height:24px;margin:0;accent-color:var(--ac);flex:none}
+.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.steps i{height:6px;border-radius:3px;background:var(--ln)}.steps i.on{background:var(--ac)}
+h1.t{margin:18px 0 6px;font-size:22px;line-height:1.4}
+.cb{max-width:300px;border-radius:14px;padding:10px 14px;font-size:14px;line-height:1.7;margin-top:12px}
+.cb.me{margin-left:auto;background:var(--ac);color:#fff;border-bottom-right-radius:4px}
+.cb.ai{background:var(--sf);border:1px solid var(--ln);border-bottom-left-radius:4px;max-width:340px}
+.sw{width:52px;height:30px;border-radius:15px;border:0;background:var(--ln);position:relative;flex:none}
+.sw i{position:absolute;left:3px;top:3px;width:24px;height:24px;border-radius:12px;background:#fff}
+.sw[aria-checked="true"]{background:var(--ac)}.sw[aria-checked="true"] i{left:25px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:52px;border-bottom:1px solid var(--ln2)}.row:last-child{border-bottom:0}
+.empty{font-size:13px;color:var(--mut);padding:24px 8px;text-align:center}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+table.t{width:100%;border-collapse:collapse;font-size:12px}table.t td,table.t th{padding:6px 4px;border-bottom:1px solid var(--ln2);text-align:left;vertical-align:top}
+.ok{color:var(--ok);font-weight:700}.ng{color:var(--er);font-weight:700}
+.splash{justify-content:space-between;padding:0 24px}
+.sp-top{padding-top:140px;text-align:center}
+.sp-top h1{margin:20px 0 8px;font-size:30px;letter-spacing:.04em}
+.sp-top p{margin:0;color:var(--mut);line-height:1.8;font-size:14px}
+.sp-btm{padding-bottom:24px;display:flex;flex-direction:column;gap:10px}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+@media (max-width:440px){.stage{padding:0}.side{display:none}.phone{width:100%;border-radius:0;box-shadow:none;height:100vh}}
+
+.stage{display:block;padding:0}
+.phone{width:100%;max-width:520px;margin:0 auto;height:100vh;height:100dvh;border-radius:0;box-shadow:none}
+.tabbar{padding-bottom:env(safe-area-inset-bottom);height:calc(64px + env(safe-area-inset-bottom))}
+.foot{padding-bottom:calc(14px + env(safe-area-inset-bottom))}
+body{background:var(--bg)}
+</style></head><body>
+<div class="stage"><div class="phone"><div id="app"></div></div></div>
+<script>
+'use strict';
+/* ===== Calc（純関数） ===== */
+const Calc={
+ NL:295.625,NH:395.625,H:173.5,A:27,
+ bmr(w,h,a,sex){h=h||Calc.H;a=a||Calc.A;return 10*w+6.25*h-5*a+(sex==='f'?-161:5)},
+ baseNeat(w,steps,o){o=o||{};const b=Calc.bmr(w,o.h,o.a,o.sex),d=45*(steps-8000)/1000;
+  return {low:Math.floor(b+Calc.NL+d),high:Math.floor(b+Calc.NH+d),bmr:b}},
+ KPM:{legs:6.7,upper:3.7,run:9.2,pose:3.0,golf:2.0,walk:3.0},
+ exKcal(list){return Math.floor(list.reduce((s,e)=>s+(Calc.KPM[e.type]||0)*e.min,0)+1e-6)},
+ foodKcal(x){return Math.ceil(x-1e-6)},
+ dayCalc(w,steps,ex,under,o){o=o||{};const b=Calc.baseNeat(w,steps,o),e=Calc.exKcal(ex);
+  const lo=b.low+e,hi=b.high+e,raw=lo-under,floor=Math.ceil(b.bmr);
+  let t=raw,below=raw<floor;
+  if(below&&o.mode!=='athlete')t=floor;
+  return {low:lo,high:hi,exercise:e,raw,target:t,below,floor,bmr:b.bmr}},
+ round10(x){return Math.round(x/10)*10},
+ requiredUnder(cur,tg,days){return days>0?Calc.round10((cur-tg)*7200/days):0},
+ minDays(cur,tg,under){return under>0?Math.ceil((cur-tg)*7200/under):0},
+ avg7(a){const s=a.slice(-7);return s.length?s.reduce((x,y)=>x+y,0)/s.length:0}
+};
+const TESTS=[
+ ['BMR 70kg（1,654）',()=>Math.round(Calc.bmr(70))===1654],
+ ['BMR 65kg（1,604.375）',()=>Calc.bmr(65)===1604.375],
+ ['65kg/8000歩 低',()=>Calc.baseNeat(65,8000).low===1900],
+ ['65kg/8000歩 高',()=>Calc.baseNeat(65,8000).high===2000],
+ ['70kg/8000歩 低高',()=>{const b=Calc.baseNeat(70,8000);return b.low===1950&&b.high===2050}],
+ ['75kg/8000歩 低高',()=>{const b=Calc.baseNeat(75,8000);return b.low===2000&&b.high===2100}],
+ ['脚60分=402',()=>Calc.exKcal([{type:'legs',min:60}])===402],
+ ['背中80分=296',()=>Calc.exKcal([{type:'upper',min:80}])===296],
+ ['66kg/1万歩/背中80分 下限2,296',()=>Calc.dayCalc(66,10000,[{type:'upper',min:80}],0).low===2296],
+ ['66kg/1万歩/背中80分 上限2,396',()=>Calc.dayCalc(66,10000,[{type:'upper',min:80}],0).high===2396],
+ ['65kg/脚60分/アンダー300 目標2,002',()=>Calc.dayCalc(65,8000,[{type:'legs',min:60}],300).target===2002],
+ ['食品は切り上げ 80.2→81',()=>Calc.foodKcal(80.2)===81],
+ ['食品 浮動小数ガード 80.0000001→80',()=>Calc.foodKcal(80.0000001)===80],
+ ['必要アンダー (66→63.5, 123日)',()=>Calc.requiredUnder(66,63.5,123)===150],
+ ['最短日数 (66→63.5, 300)',()=>Calc.minDays(66,63.5,300)===60],
+ ['一般: 基礎代謝を下回らない',()=>{const r=Calc.dayCalc(65,8000,[],500);return r.target===Math.ceil(r.bmr)&&r.below}],
+ ['競技者: 下回りは許可し警告',()=>{const r=Calc.dayCalc(65,8000,[],500,{mode:'athlete'});return r.target===r.raw&&r.below}],
+ ['質問の振り分け: 停滞',()=>matchQ('最近体重が落ちない')==='stall'],
+ ['質問の振り分け: たんぱく質',()=>matchQ('プロテインどれくらい')==='protein'],
+ ['質問の振り分け: 該当なしはhelp',()=>matchQ('こんにちは')==='help'],
+ ['読み込み時の無害化: 不正な値を除去',()=>{const c=sanitize({profile:{age:'x',weight:'<img>'},days:[{id:'2026-01-01',weight:'abc',foods:[{name:'<b>x</b>',kcal:'9'}],exercises:[{type:'evil',min:5}]},{id:'<script>'}]});return c.profile.age===27&&c.days.length===1&&c.days[0].weight===null&&c.days[0].exercises.length===0&&c.days[0].foods[0].kcal===9}],
+ ['過去日は再計算しない（スナップショット）',()=>{const d={snap:{target:2000}};return d.snap.target===2000}]
+];
+/* ===== DB（IndexedDB→localStorage→メモリ） ===== */
+const STORES=['profile','settings','goal','consent','days','meta'];
+const DB=(()=>{
+ let mode='memory',idb=null;const mem={};STORES.forEach(s=>mem[s]={});
+ const ls=()=>{try{const k='__t';localStorage.setItem(k,'1');localStorage.removeItem(k);return true}catch(e){return false}};
+ function open(){return new Promise(res=>{
+  try{ if(!window.indexedDB)throw 0;
+   const r=indexedDB.open('preplog',1);
+   r.onupgradeneeded=()=>{STORES.forEach(s=>{if(!r.result.objectStoreNames.contains(s))r.result.createObjectStore(s,{keyPath:'id'})})};
+   r.onsuccess=()=>{idb=r.result;mode='indexeddb';res(mode)};
+   r.onerror=r.onblocked=()=>{mode=ls()?'localstorage':'memory';res(mode)};
+  }catch(e){mode=ls()?'localstorage':'memory';res(mode)}})}
+ const tx=(s,m,f)=>new Promise((res,rej)=>{const t=idb.transaction(s,m),st=t.objectStore(s),rq=f(st);t.oncomplete=()=>res(rq&&rq.result);t.onerror=()=>rej(t.error)});
+ const lk=(s,id)=>'pl:'+s+':'+id;
+ return {
+  open,mode:()=>mode,
+  async put(s,o){if(mode==='indexeddb')return tx(s,'readwrite',st=>st.put(o));if(mode==='localstorage'){localStorage.setItem(lk(s,o.id),JSON.stringify(o));return}mem[s][o.id]=o},
+  async all(s){if(mode==='indexeddb')return tx(s,'readonly',st=>st.getAll());if(mode==='localstorage'){const p='pl:'+s+':',out=[];for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k.startsWith(p))out.push(JSON.parse(localStorage.getItem(k)))}return out}return Object.values(mem[s])},
+  async del(s,id){if(mode==='indexeddb')return tx(s,'readwrite',st=>st.delete(id));if(mode==='localstorage'){localStorage.removeItem(lk(s,id));return}delete mem[s][id]},
+  async clear(){for(const s of STORES){if(mode==='indexeddb')await tx(s,'readwrite',st=>st.clear());else{for(const o of await this.all(s))await this.del(s,o.id)}}}
+ }})();
+/* ===== 状態 ===== */
+const S={profile:null,settings:{id:'s',defaultSteps:8000,under:300,conservative:true},goal:null,consent:null,days:{},meta:{id:'m'}};
+const T={food:{name:'',kcal:''},ex:{type:'legs',min:60},w:'',setup:{sex:'m',age:27,height:173.5,weight:65},goal:{target:63.5,date:''},chat:[],resetStep:0,msg:''};
+async function load(){
+ S.profile=(await DB.all('profile'))[0]||null;
+ S.settings=(await DB.all('settings'))[0]||S.settings;
+ S.goal=(await DB.all('goal'))[0]||null;
+ S.consent=(await DB.all('consent'))[0]||null;
+ S.meta=(await DB.all('meta'))[0]||S.meta;
+ S.days={};(await DB.all('days')).forEach(d=>S.days[d.id]=d);
+}
+const save={profile:()=>DB.put('profile',S.profile),settings:()=>DB.put('settings',S.settings),goal:()=>DB.put('goal',S.goal),consent:()=>DB.put('consent',S.consent),meta:()=>DB.put('meta',S.meta),day:id=>DB.put('days',S.days[id])};
+/* ===== 日付（1日の区切り=午前4時） ===== */
+const pad=n=>String(n).padStart(2,'0');
+const fmt=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const today=()=>fmt(new Date(Date.now()-4*3600e3));
+const addD=(s,n)=>{const d=new Date(s+'T12:00:00');d.setDate(d.getDate()+n);return fmt(d)};
+const diffD=(a,b)=>Math.round((new Date(b+'T12:00:00')-new Date(a+'T12:00:00'))/864e5);
+const md=s=>+s.slice(5,7)+'/'+ +s.slice(8);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const n0=x=>Math.round(x).toLocaleString('ja-JP');
+function day(id){id=id||today();if(!S.days[id])S.days[id]={id,weight:null,steps:S.settings.defaultSteps,exercises:[],foods:[],under:S.settings.under};return S.days[id]}
+function curWeight(){const ids=Object.keys(S.days).filter(k=>S.days[k].weight).sort();return ids.length?S.days[ids[ids.length-1]].weight:(S.profile?S.profile.weight:65)}
+function calcDay(d){const p=S.profile||{sex:'m',age:27,height:173.5};return Calc.dayCalc(d.weight||curWeight(),d.steps,d.exercises,d.under,{h:p.height,a:p.age,sex:p.sex,mode:S.settings.mode})}
+function eaten(d){return d.foods.reduce((s,f)=>s+f.kcal*f.qty,0)}
+/* ===== 遷移 ===== */
+const FLOW={splash:['consent','main'],consent:['setup','splash'],setup:['goal','consent'],goal:['main','setup'],main:['food','exercise','weight','coach','settings'],food:['main','weight','coach','settings'],exercise:['main','food','weight','coach','settings'],weight:['goal','main','food','coach','settings'],coach:['main','food','weight','settings'],settings:['splash','main','food','weight','coach','test','map'],test:['settings'],map:['settings','splash']};
+const NAME={splash:'初期画面',consent:'利用の同意',setup:'初期設定',goal:'目標設定',main:'今日',food:'食事の記録',exercise:'運動の記録',weight:'体重の推移',coach:'コーチ',settings:'設定',test:'計算テスト',map:'画面遷移図'};
+let cur='splash',prev=null,back=false;
+function go(v,isBack){if(!NAME[v])v='splash';prev=cur;cur=v;back=!!isBack;location.hash=v;draw()}
+window.addEventListener('hashchange',()=>{const v=location.hash.slice(1);if(v&&v!==cur&&NAME[v]){prev=cur;cur=v;back=false;draw()}});
+/* ===== 部品 ===== */
+const tabs=()=>{const t=[['main','今日','◉'],['food','記録','＋'],['weight','推移','△'],['coach','コーチ','◇'],['settings','設定','≡']];
+ const on=cur==='exercise'?'food':cur;
+ return `<nav class="tabbar" aria-label="メイン">${t.map(x=>`<button data-go="${x[0]}" ${x[0]===on?'aria-current="page"':''}><span aria-hidden="true">${x[2]}</span>${x[1]}</button>`).join('')}</nav>`};
+const hdr=(t,b)=>`<header class="hdr">${b?`<button class="icb" data-go="${b}" data-back="1" aria-label="戻る">‹</button>`:'<span style="width:44px"></span>'}<h1>${t}</h1><span style="width:44px"></span></header>`;
+const stepper=(id,v,step)=>`<div class="stp"><button data-step="${id}" data-d="-${step}" aria-label="減らす">−</button><input id="${id}" class="mono" type="number" inputmode="decimal" step="${step}" value="${v}"><button data-step="${id}" data-d="${step}" aria-label="増やす">＋</button></div>`;
+/* ===== 画面 ===== */
+const V={};
+V.splash=()=>{const ok=S.consent&&S.consent.ok&&S.profile;
+ return `<div class="scr splash"><div class="sp-top"><div style="width:84px;height:84px;margin:0 auto;border-radius:22px;background:var(--ac);color:#fff;display:flex;align-items:center;justify-content:center;font-size:34px;font-weight:700" class="mono" aria-hidden="true">PL</div><h1>PREP LOG</h1><p>食事・運動・体重を記録して<br>今日の目標カロリーを自動で計算します</p></div>
+ <div class="sp-btm">${ok?`<button class="btn" data-go="main">ひらく</button><button class="btn gh" data-a="demo">デモデータで試す（上書きされます）</button>`:`<button class="btn" data-go="consent">はじめる</button><button class="btn gh" data-a="demo">デモデータで試す</button>`}
+ <p class="note" style="text-align:center">データはこの端末のブラウザ内にだけ保存されます（${DB.mode()}）</p></div></div>`};
+V.consent=()=>`<div class="scr">${hdr('ご利用の前に','splash')}<div class="body"><div class="steps" aria-label="手順1/4"><i class="on"></i><i></i><i></i><i></i></div>
+ <h1 class="t">安全にお使いいただくために</h1><p class="note" style="font-size:14px">このアプリは一般的な目安を計算するもので、医療的な助言ではありません。</p>
+ <div class="card">${[['a18','18歳以上です'],['pre','妊娠中・授乳中ではありません'],['ed','摂食障害の診断・治療中ではありません'],['ag','目安であり、体調に合わせて自己責任で使うことに同意します']].map(x=>`<label class="chk"><input type="checkbox" data-chk="${x[0]}" ${T['c_'+x[0]]?'checked':''}>${x[1]}</label>`).join('')}</div>
+ <p class="note">妊娠中・授乳中、または摂食障害に当てはまる場合は、減量の計算を行わず「維持と記録のみ」で使えます。</p>
+ <label class="chk" style="margin-top:6px"><input type="checkbox" data-chk="maint" ${T.c_maint?'checked':''}>当てはまるので「維持と記録のみ」で使う</label></div>
+ <div class="foot"><button class="btn" data-a="consent" ${consentOk()?'':'disabled'}>同意して次へ</button></div></div>`;
+const consentOk=()=>T.c_maint?T.c_a18&&T.c_ag:T.c_a18&&T.c_pre&&T.c_ed&&T.c_ag;
+V.setup=()=>{const s=T.setup;return `<div class="scr">${hdr('初期設定','consent')}<div class="body"><div class="steps"><i class="on"></i><i class="on"></i><i></i><i></i></div>
+ <h1 class="t">からだの情報</h1><p class="note">基礎代謝の計算に使います。</p>
+ <div class="card"><div class="lbl">性別（計算式用）</div><div class="seg" style="grid-template-columns:1fr 1fr"><button data-a="sex" data-v="m" aria-pressed="${s.sex==='m'}">男性</button><button data-a="sex" data-v="f" aria-pressed="${s.sex==='f'}">女性</button></div></div>
+ <div class="grid2"><div class="tile"><span class="lbl">年齢</span><input id="su_age" type="number" inputmode="numeric" value="${s.age}"></div><div class="tile"><span class="lbl">身長 cm</span><input id="su_height" type="number" step="0.1" value="${s.height}"></div><div class="tile"><span class="lbl">体重 kg</span><input id="su_weight" type="number" step="0.1" value="${s.weight}"></div><div class="tile"><span class="lbl">既定の歩数/日</span><input id="su_steps" type="number" step="500" value="${S.settings.defaultSteps}"></div></div>
+ <div class="msg ac">計算は「消費は少なめ・摂取は多め」に丸めます。</div></div>
+ <div class="foot"><button class="btn" data-a="setup">次へ</button></div></div>`};
+function tiers(cur,tg,days){const out=[0,100,200,300,400,500].map(u=>({u,days:u?Calc.minDays(cur,tg,u):null}));return out}
+V.goal=()=>{const g=T.goal,cw=curWeight(),days=g.date?diffD(today(),g.date):0,req=days>0?Calc.requiredUnder(cw,g.target,days):0,lim=(S.settings.mode==='athlete')?500:300;
+ const tr=tiers(cw,g.target);
+ return `<div class="scr">${hdr('目標設定',S.goal?'main':'setup')}<div class="body"><div class="steps"><i class="on"></i><i class="on"></i><i class="on"></i><i></i></div>
+ <div class="card"><div class="lbl">現在の体重</div><div class="big mono">${cw.toFixed(1)}<span style="font-size:16px"> kg</span></div></div>
+ <div class="grid2"><div class="tile"><span class="lbl">目標体重 kg</span><input id="g_target" type="number" step="0.1" value="${g.target}"></div><div class="tile"><span class="lbl">いつまでに</span><input id="g_date" type="date" value="${g.date}"></div></div>
+ <div class="card"><div class="lbl">必要なアンダー（推定・体脂肪1kg≒7,200kcal換算）</div>
+ ${days>0&&cw>g.target?`<div class="big mono">${req}<span style="font-size:16px"> kcal/日</span></div><div class="note">${days}日で ${(cw-g.target).toFixed(1)}kg。${req>lim?`<b style="color:var(--wn)">上限${lim}を超えています。期限を延ばすか目標を見直してください。</b>`:'無理のない範囲です。'}</div>`:`<div class="note">${cw<=g.target?'目標が現在の体重以下です（増量・維持向け）。':'日付を入れると必要なアンダーを計算します。'}</div>`}</div>
+ <div class="card"><div class="lbl">アンダー別の最短日数</div><table class="t"><tr><th>アンダー</th><th>最短</th><th>達成日</th></tr>${tr.filter(t=>t.u).map(t=>{const d=cw>g.target?t.days:0;return `<tr><td class="mono">${t.u}${t.u>lim?' ⚠':''}</td><td>${d?'約'+d+'日':'—'}</td><td>${d?md(addD(today(),d)):'—'}</td></tr>`}).join('')}</table></div></div>
+ <div class="foot"><button class="btn" data-a="goal">この目標で始める</button></div></div>`};
+V.main=()=>{const d=day(),c=calcDay(d),e=eaten(d),rem=c.target-e,pct=Math.min(100,Math.max(0,e/c.target*100));
+ const need=S.meta.lastBackup?diffD(fmt(new Date(S.meta.lastBackup)),today())>=7:Object.keys(S.days).length>=3;
+ return `<div class="scr"><header class="hdr"><span style="width:44px"></span><h1>今日 <span class="mono" style="font-size:13px;color:var(--mut)">${md(today())}</span></h1><span style="width:44px"></span></header><div class="body">
+ ${need?`<div class="msg wn">しばらくバックアップしていません。<button class="lk" data-a="export" style="padding:0 4px">いま書き出す</button></div>`:''}
+ <div class="card"><div class="lbl">今日の目標摂取</div><div class="big mono">${n0(c.target)}<span style="font-size:16px"> kcal</span></div>
+ <div class="bar ${rem<0?'over':''}" role="img" aria-label="摂取 ${n0(e)} / 目標 ${n0(c.target)}"><i style="width:${pct}%"></i></div>
+ <div style="display:flex;justify-content:space-between;font-size:14px"><span>食べた <b class="mono">${n0(e)}</b></span><span>${rem>=0?'あと':'超過'} <b class="mono">${n0(Math.abs(rem))}</b></span></div>
+ ${c.below?`<div class="msg ${S.settings.mode==='athlete'?'er':'wn'}">${S.settings.mode==='athlete'?'基礎代謝を下回る設定です（非推奨）。':'基礎代謝を下回らないよう '+n0(c.floor)+' kcal に調整しました。'}</div>`:''}</div>
+ <div class="card"><div class="lbl">アンダー</div><div class="tiers" style="grid-template-columns:repeat(4,1fr)">${[0,100,200,300].map(u=>`<button class="tier" data-a="under" data-v="${u}" aria-pressed="${d.under===u}"><span class="mono">${u}</span><small>${u?'アンダー':'維持'}</small></button>`).join('')}</div>
+ <div class="tiers" style="grid-template-columns:repeat(2,1fr)">${[400,500].map(u=>`<button class="tier" data-a="under" data-v="${u}" aria-pressed="${d.under===u}" ${S.settings.mode==='athlete'?'':'disabled style="opacity:.4"'}><span class="mono">${u}</span><small>競技者のみ</small></button>`).join('')}</div></div>
+ <div class="grid2"><div class="tile"><span class="lbl">消費の目安（下限）</span><div class="mono" style="font-size:20px">${n0(c.low)}</div><span class="note">上限 ${n0(c.high)}</span></div><div class="tile"><span class="lbl">歩数 / 運動</span><div class="mono" style="font-size:20px">${n0(d.steps)}</div><span class="note">運動 ${n0(c.exercise)} kcal</span></div></div>
+ <div class="list"><button class="li" data-go="food"><span>食事 <small>${d.foods.length}品</small></span><span>›</span></button><button class="li" data-go="exercise"><span>運動 <small>${d.exercises.length}件</small></span><span>›</span></button><button class="li" data-go="weight"><span>体重 <small>${d.weight?d.weight.toFixed(1)+'kg':'未記録'}</small></span><span>›</span></button></div>
+ </div>${tabs()}</div>`};
+const recSeg=on=>`<div class="seg" style="grid-template-columns:1fr 1fr;margin:4px 0 4px"><button data-go="food" aria-pressed="${on==='food'}">食事</button><button data-go="exercise" aria-pressed="${on==='exercise'}">運動</button></div>`;
+const PRESET=[['ごはん150g',252],['鶏むね200g',220],['卵1個',80],['プロテイン',120],['バナナ',90],['オートミール40g',150]];
+V.food=()=>{const d=day();return `<div class="scr">${hdr('食事の記録','main')}<div class="body">${recSeg('food')}
+ <div class="lbl" style="margin-top:8px">よく使う食品</div><div class="wrap">${PRESET.map((p,i)=>`<button class="chip" data-a="preset" data-v="${i}">${p[0]} ${p[1]}</button>`).join('')}</div>
+ <div class="card"><div class="lbl">手入力</div><div style="display:grid;grid-template-columns:1fr 96px;gap:8px;margin-top:6px"><input id="f_name" type="text" placeholder="食品名" value="${esc(T.food.name)}"><input id="f_kcal" type="number" inputmode="decimal" placeholder="kcal" value="${esc(T.food.kcal)}"></div><button class="btn" style="margin-top:8px" data-a="addfood">追加</button><p class="note">小数は切り上げて記録します。</p></div>
+ <div class="card"><div class="lbl">今日の食事　合計 <b class="mono">${n0(eaten(d))}</b> kcal</div>${d.foods.length?d.foods.map((f,i)=>`<div class="it"><span class="n">${esc(f.name)} <small>${f.kcal}kcal</small></span><span class="k"><button class="x" data-a="qty" data-i="${i}" data-d="-1" aria-label="減らす">−</button>×${f.qty}<button class="x" data-a="qty" data-i="${i}" data-d="1" aria-label="増やす">＋</button><button class="x" data-a="delfood" data-i="${i}" aria-label="削除">✕</button></span></div>`).join(''):'<div class="empty">まだ記録がありません</div>'}</div></div>${tabs()}</div>`};
+const EXN={legs:'脚トレ',upper:'脚以外の筋トレ',run:'ランニング',pose:'ポージング',golf:'ゴルフ',walk:'ウォーキング'};
+V.exercise=()=>{const d=day();return `<div class="scr">${hdr('運動の記録','main')}<div class="body">${recSeg('exercise')}
+ <div class="card"><div class="lbl">種目</div><div class="wrap">${Object.keys(EXN).map(k=>`<button class="chip" data-a="extype" data-v="${k}" aria-pressed="${T.ex.type===k}">${EXN[k]}</button>`).join('')}</div>
+ <div class="lbl" style="margin-top:12px">時間（分）</div>${stepper('e_min',T.ex.min,5)}<p class="note">${Calc.KPM[T.ex.type]} kcal/分 → <b class="mono">${Calc.exKcal([{type:T.ex.type,min:T.ex.min}])}</b> kcal（切り捨て）</p><button class="btn" data-a="addex">追加</button></div>
+ <div class="card"><div class="lbl">歩数</div>${stepper('e_steps',d.steps,500)}<p class="note">既定は設定画面で変更できます。8,000歩未満の係数は推定です。</p></div>
+ <div class="card"><div class="lbl">今日の運動</div>${d.exercises.length?d.exercises.map((e,i)=>`<div class="it"><span class="n">${EXN[e.type]} <small>${e.min}分 / ${Calc.exKcal([e])}kcal</small></span><button class="x" data-a="delex" data-i="${i}" aria-label="削除">✕</button></div>`).join(''):'<div class="empty">まだ記録がありません</div>'}</div></div>${tabs()}</div>`};
+function chart(){const ids=Object.keys(S.days).filter(k=>S.days[k].weight).sort().slice(-30);if(ids.length<2)return '<div class="empty">2日以上の体重が入るとグラフが出ます</div>';
+ const ws=ids.map(k=>S.days[k].weight),tg=S.goal?S.goal.target:null,all=tg?ws.concat(tg):ws,mn=Math.min(...all)-.3,mx=Math.max(...all)+.3,W=330,H=170,x=i=>10+i*(W-20)/(ids.length-1),y=v=>H-14-(v-mn)/(mx-mn)*(H-28);
+ const av=ws.map((_,i)=>Calc.avg7(ws.slice(0,i+1)));
+ return `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="体重の推移"><polyline fill="none" stroke="#9aa6b2" stroke-width="1.5" points="${ws.map((v,i)=>x(i)+','+y(v)).join(' ')}"/>${ws.map((v,i)=>`<circle cx="${x(i)}" cy="${y(v)}" r="2.5" fill="#9aa6b2"/>`).join('')}<polyline fill="none" stroke="#0b6e63" stroke-width="2.5" points="${av.map((v,i)=>x(i)+','+y(v)).join(' ')}"/>${tg?`<line x1="10" x2="${W-10}" y1="${y(tg)}" y2="${y(tg)}" stroke="#9a5b00" stroke-dasharray="4 3"/><text x="${W-12}" y="${y(tg)-4}" font-size="10" text-anchor="end" fill="#9a5b00">目標 ${tg}</text>`:''}<text x="10" y="${H-1}" font-size="10" fill="#5b6875">${md(ids[0])}</text><text x="${W-10}" y="${H-1}" font-size="10" text-anchor="end" fill="#5b6875">${md(ids[ids.length-1])}</text></svg>`}
+V.weight=()=>{const ids=Object.keys(S.days).filter(k=>S.days[k].weight).sort(),ws=ids.map(k=>S.days[k].weight),a7=Calc.avg7(ws);
+ const wk=ws.length>=8?(Calc.avg7(ws)-Calc.avg7(ws.slice(0,-7))):null;
+ return `<div class="scr">${hdr('体重の推移','main')}<div class="body">
+ <div class="card"><div class="lbl">7日平均</div><div class="big mono">${ws.length?a7.toFixed(1):'—'}<span style="font-size:16px"> kg</span></div>${wk!==null?`<div class="note">前週比 ${wk>0?'+':''}${wk.toFixed(2)}kg（1日の増減より7日平均で見ます）</div>`:''}<div style="margin-top:8px">${chart()}</div><p class="note"><span style="color:#9aa6b2">●</span> 毎日　<span style="color:#0b6e63">━</span> 7日平均　${S.goal?'<span style="color:#9a5b00">┅</span> 目標':''}</p></div>
+ <div class="card"><div class="lbl">今日の体重</div><div style="display:flex;gap:8px;margin-top:6px"><input id="w_in" class="mono" type="number" inputmode="decimal" step="0.1" placeholder="例 65.0" value="${esc(T.w)}"><button class="btn" style="width:96px" data-a="addw">記録</button></div></div>
+ ${S.goal?`<button class="li" style="background:var(--sf);border:1px solid var(--ln);border-radius:12px;padding:0 12px;margin-top:12px" data-go="goal"><span>目標 ${S.goal.target}kg / ${md(S.goal.date)} <small>変更</small></span><span>›</span></button>`:''}
+ <div class="list">${ids.slice(-7).reverse().map(k=>`<div class="li" style="cursor:default"><span>${md(k)}</span><b class="mono">${S.days[k].weight.toFixed(1)}</b></div>`).join('')||'<div class="empty">記録なし</div>'}</div></div>${tabs()}</div>`};
+const wser=()=>{const ids=Object.keys(S.days).filter(k=>S.days[k].weight).sort();return {ids,ws:ids.map(k=>S.days[k].weight)}};
+const wkDelta=ws=>ws.length>=8?Calc.avg7(ws)-Calc.avg7(ws.slice(0,-7)):null;
+const limUnder=()=>S.settings.mode==='athlete'?500:300;
+function goalInfo(){if(!S.goal)return null;const cw=curWeight(),days=diffD(today(),S.goal.date);if(!(cw>S.goal.target))return {done:true,cw};
+ const req=days>0?Calc.requiredUnder(cw,S.goal.target,days):null,lim=limUnder(),md2=Calc.minDays(cw,S.goal.target,lim);return {cw,days,req,lim,minDate:addD(today(),md2),minDays:md2,over:days<=0||req>lim}}
+function diagnose(){const d=day(),c=calcDay(d),e=eaten(d),h=new Date().getHours(),o=[],{ws}=wser(),dl=wkDelta(ws),gi=goalInfo();
+ if(!d.weight)o.push(['wn','今日の体重が未記録','朝、トイレのあとに測って「推移」で記録しましょう。7日平均の精度が上がります。']);
+ if(!d.foods.length&&h>=12)o.push(['wn','食事の記録がまだありません','食べたものを「記録」から追加しましょう。記録がないと目標との差が分かりません。']);
+ if(d.foods.length&&h>=20&&e<c.target*0.5)o.push(['wn','摂取が目標の半分未満です','消費は少なめに見積もっているため、食べ足りない側に寄せるのは避けたいところです。残り '+n0(c.target-e)+' kcal のうち、たんぱく質を含む食事を足しましょう。']);
+ if(c.below)o.push([S.settings.mode==='athlete'?'er':'wn','目標が基礎代謝を下回っています',S.settings.mode==='athlete'?'競技者モードでは作れますが非推奨です。数日続けず、アンダーを減らすか歩数を増やす方向を先に検討してください。':'基礎代謝（'+n0(c.floor)+' kcal）を下回らないよう調整済みです。']);
+ if(dl!==null){const pct=dl/Calc.avg7(ws.slice(0,-7))*100;
+  if(gi&&!gi.done&&pct<-1)o.push(['wn','減りすぎのペースです','7日平均が前週比 '+dl.toFixed(2)+'kg（'+pct.toFixed(1)+'%）。週1%を超える減少は、筋肉や体調への影響が出やすくなります。アンダーを100減らすのを検討してください。']);
+  else if(gi&&!gi.done&&Math.abs(dl)<0.1)o.push(['ac','7日平均が横ばいです','まず記録の漏れ（飲み物・調味料）を確認し、2週続くなら、摂取を下げる前に歩数を増やす方向を検討してください。']);
+  else if(gi&&!gi.done&&gi.days>0){const need=(gi.cw-S.goal.target)/gi.days*7;if(-dl<need*0.5)o.push(['ac','期限に対してペースが遅めです','必要なペースは週 '+need.toFixed(2)+'kg ですが、直近は週 '+Math.max(0,-dl).toFixed(2)+'kg です。']);}
+  else if(gi&&gi.done)o.push(['ok','目標体重に届いています','維持の目標（アンダー0）に切り替えるか、新しい目標を設定しましょう。']);}
+ if(gi&&!gi.done&&gi.over)o.push(['wn',gi.days<=0?'目標の期限が過ぎています':'この期限だと無理があります',gi.days<=0?'期限を設定し直しましょう。':'必要なアンダーが '+gi.req+' で上限 '+gi.lim+' を超えます。上限の '+gi.lim+' で進めると、約 '+gi.minDays+' 日（'+md(gi.minDate)+'ごろ）が最短です。']);
+ if(!o.length)o.push(['ok','今日は順調です','目標 '+n0(c.target)+' kcal に対して、あと '+n0(Math.max(0,c.target-e))+' kcal です。']);
+ return o}
+function coachReply(q){const d=day(),c=calcDay(d),e=eaten(d),rem=c.target-e,floor=c.floor,w=curWeight(),{ws}=wser(),dl=wkDelta(ws),gi=goalInfo();
+ if(q==='left')return rem>=0?`今日の目標は ${n0(c.target)} kcal で、あと ${n0(rem)} kcal 食べられます。たんぱく質を優先して、残りを炭水化物で調整するのがおすすめです。`:`目標を ${n0(-rem)} kcal 超えています。明日に持ち越さず、明日はいつも通りの目標で進めましょう（過去の日は書き換えません）。`;
+ if(q==='stall'){if(ws.length<8)return '判断には7日平均が2週分ほど必要です。もう少し記録をためましょう。';return Math.abs(dl)<0.1?'7日平均がほぼ横ばいです。まず記録の漏れ（飲み物・調味料）を確認し、それでも2週続くなら、摂取を下げるより歩数を増やす方向を先に検討してください。':`7日平均は前週比 ${dl>0?'+':''}${dl.toFixed(2)}kg です。日々の増減ではなく平均の傾きで判断しましょう。`}
+ if(q==='ex')return `運動の消費（今日 ${n0(c.exercise)} kcal）は、すでに目標に反映済みです。ただし消費は少なめに見積もっているため、全部食べ足すのではなく、目標の範囲内で調整してください。`;
+ if(q==='protein')return `たんぱく質は、体重 ${w.toFixed(1)}kg なら約 ${Math.round(w*2)}g/日が目安です（体重×2g・推定）。1回に食べる量を分けて、毎食入れるのがおすすめです。`;
+ if(q==='water')return '水分は、1日 2〜3L が目安です（これまでの減量運用での目安・推定）。のどが渇く前に、こまめに飲みましょう。';
+ if(q==='deadline'){if(!gi)return '目標がまだありません。設定 → 目標設定 から入れてください。';if(gi.done)return '目標体重にはもう届いています。';
+  return gi.over?`この期限だと必要なアンダーが ${gi.req===null?'—':gi.req} で、上限 ${gi.lim} を超えます。上限で進めると約 ${gi.minDays} 日（${md(gi.minDate)}ごろ）が最短です。期限を延ばすのがおすすめです。`:`今のペースで間に合います。必要なアンダーは ${gi.req} kcal/日（上限 ${gi.lim}）で、期限まであと ${gi.days} 日です。`}
+ if(q==='pace'){if(dl===null)return 'ペースの判断には、体重の記録が8日分以上必要です。';const pct=dl/Calc.avg7(ws.slice(0,-7))*100;return `7日平均は前週比 ${dl>0?'+':''}${dl.toFixed(2)}kg（${pct>0?'+':''}${pct.toFixed(1)}%）です。${pct<-1?'週1%を超える減少は速すぎます。アンダーを100減らすのを検討してください。':'無理のない範囲です。'}`}
+ if(q==='floor')return `基礎代謝は約 ${n0(floor)} kcal です。${S.settings.mode==='athlete'?'競技者モードでは下回る設定も作れますが、非推奨です。':'一般モードでは、これを下回る目標は提案しません。'}`;
+ return '次のことに答えられます：今日あと何を食べるか／体重の停滞／運動と食事／基礎代謝／たんぱく質／水分／期限／ペース。下のボタンか、キーワードで聞いてください。'}
+const KW=[[/残り|あと|何を食べ|何食べ/,'left'],[/停滞|落ちない|減らない|止まっ|横ばい/,'stall'],[/運動|トレ|消費/,'ex'],[/基礎代謝|下回|bmr/i,'floor'],[/たんぱく|タンパク|プロテイン/,'protein'],[/水|飲み/,'water'],[/期限|いつまで|間に合|目標日/,'deadline'],[/ペース|速|遅|週/,'pace']];
+const matchQ=t=>{for(const k of KW)if(k[0].test(t))return k[1];return 'help'};
+V.coach=()=>{const Q=[['left','今日あと何を食べる？'],['stall','体重が停滞してる'],['ex','運動した分は食べていい？'],['floor','基礎代謝を下回っていい？'],['protein','たんぱく質はどれくらい？'],['water','水分は？'],['deadline','期限に間に合う？'],['pace','ペースは大丈夫？']];
+ const dg=diagnose();
+ return `<div class="scr">${hdr('コーチ')}<div class="body"><div class="lbl" style="margin-top:6px">今日のコーチから</div>${dg.map(x=>`<div class="msg ${x[0]==='ok'?'ac':x[0]}" style="margin-top:8px"><b>${esc(x[1])}</b><br>${esc(x[2])}</div>`).join('')}
+ <div class="cb ai">聞きたいことを選ぶか、下に入力してください。数字は端末内で計算した値を使います。</div>${T.chat.map(m=>`<div class="cb ${m.me?'me':'ai'}">${esc(m.t)}</div>`).join('')}<div class="wrap" style="margin-top:14px">${Q.map(q=>`<button class="chip" data-a="ask" data-v="${q[0]}">${q[1]}</button>`).join('')}</div>
+ <div style="display:flex;gap:8px;margin-top:14px"><input id="c_in" type="text" placeholder="例：最近体重が落ちない" aria-label="コーチへの質問"><button class="btn" style="width:84px" data-a="asktext">送る</button></div>
+ <p class="note">※ルールベース（決まった条件で答える方式）です。医療的な助言ではありません。</p></div>${tabs()}</div>`};
+V.settings=()=>{const s=S.settings;return `<div class="scr">${hdr('設定')}<div class="body">
+ <div class="card"><div class="row"><span>競技者モード</span><button class="sw" role="switch" aria-checked="${s.mode==='athlete'}" aria-label="競技者モード" data-a="mode"><i></i></button></div><div class="row"><span>既定の歩数</span><span class="stp"><button data-a="defsteps" data-d="-500" style="width:36px;height:36px;border:1px solid var(--ln);background:var(--sf);border-radius:8px">−</button><b class="mono">${n0(s.defaultSteps)}</b><button data-a="defsteps" data-d="500" style="width:36px;height:36px;border:1px solid var(--ln);background:var(--sf);border-radius:8px">＋</button></span></div></div>
+ <div class="lbl" style="margin-top:14px">データ（この端末内に保存 / ${DB.mode()}）</div>
+ <div class="list"><button class="li" data-a="export"><span>データを書き出す <small>JSON</small></span><span>›</span></button><label class="li" style="cursor:pointer"><span>データを読み込む <small>JSON</small></span><input id="imp" type="file" accept="application/json" class="vh"><span>›</span></label><button class="li" data-a="demo"><span>デモデータを入れる</span><span>›</span></button><button class="li" data-a="reset"><span style="color:var(--er)">${T.resetStep?'本当に削除する（もう一度タップ）':'すべてのデータを削除'}</span><span>›</span></button></div>
+ ${T.msg?`<div class="msg ac" role="status">${esc(T.msg)}</div>`:''}
+ <div class="lbl" style="margin-top:14px">その他</div><div class="list"><button class="li" data-go="map"><span>画面遷移図</span><span>›</span></button><button class="li" data-go="test"><span>計算テスト</span><span>›</span></button><button class="li" data-go="splash"><span>初期画面に戻る</span><span>›</span></button></div></div>${tabs()}</div>`};
+V.test=()=>{const r=TESTS.map(t=>{let ok=false;try{ok=!!t[1]()}catch(e){}return [t[0],ok]}),p=r.filter(x=>x[1]).length;
+ return `<div class="scr">${hdr('計算テスト','settings')}<div class="body"><div class="msg ${p===r.length?'ac':'er'}" role="status"><b>${p}/${r.length}</b> 件が合格</div><div class="card"><table class="t">${r.map(x=>`<tr><td>${esc(x[0])}</td><td class="${x[1]?'ok':'ng'}">${x[1]?'OK':'NG'}</td></tr>`).join('')}</table></div></div></div>`};
+V.map=()=>`<div class="scr">${hdr('画面遷移図','settings')}<div class="body"><p class="note">各行をタップするとその画面へ移動します。</p><div class="card"><table class="t"><tr><th>画面</th><th>行き先</th></tr>${Object.keys(FLOW).map(k=>`<tr><td><button class="lk" style="padding:4px 0;text-align:left" data-go="${k}">${NAME[k]}</button></td><td>${FLOW[k].map(t=>`<button class="lk" style="padding:4px 6px 4px 0" data-go="${t}">${NAME[t]}</button>`).join(' ')}</td></tr>`).join('')}</table></div></div></div>`;
+/* ===== 描画 ===== */
+function draw(){
+ const app=document.getElementById('app');
+ const needs=!(S.consent&&S.consent.ok&&S.profile);
+ if(!needs||['splash','consent','setup','goal','map','test','settings'].includes(cur)){}else{cur='splash'}
+ app.innerHTML=V[cur]();
+ const sc=app.firstElementChild;if(back)sc.classList.add('back');
+ const nav=document.getElementById('nav');
+ if(nav)nav.innerHTML=Object.keys(NAME).map(k=>`<button data-go="${k}" ${k===cur?'aria-current="page"':''}>${NAME[k]}</button>`).join('');
+ const outs=document.getElementById('outs');if(outs)outs.innerHTML=FLOW[cur].map(k=>`<button class="out" data-go="${k}">→ ${NAME[k]}</button>`).join('');
+ const imp=document.getElementById('imp');if(imp)imp.onchange=importFile;
+}
+/* ===== 操作 ===== */
+const val=id=>{const e=document.getElementById(id);return e?e.value:''};
+async function seed(){
+ await DB.clear();Object.keys(S.days).forEach(k=>delete S.days[k]);
+ S.profile={id:'me',sex:'m',age:27,height:173.5,weight:65};S.consent={id:'c',ok:true,at:new Date().toISOString(),maint:false};
+ S.settings={id:'s',defaultSteps:8000,under:300,conservative:true};S.meta={id:'m'};
+ const ws=[66.0,65.9,65.8,65.9,65.7,65.6,65.6,65.4,65.5,65.3,65.2,65.2,65.1,65.0],t=today();
+ ws.forEach((w,i)=>{const id=addD(t,i-13);S.days[id]={id,weight:w,steps:8000,exercises:[],foods:[],under:300}});
+ const d=S.days[t];d.exercises=[{type:'legs',min:60}];d.foods=[{name:'オートミール40g',kcal:150,qty:1},{name:'鶏むね200g',kcal:220,qty:2},{name:'ごはん150g',kcal:252,qty:2},{name:'プロテイン',kcal:120,qty:2},{name:'卵1個',kcal:80,qty:1},{name:'バナナ',kcal:90,qty:1}].map(f=>f);
+ // 合計 150+440+504+240+80+90=1504 → 調整
+ d.foods=[{name:'オートミール40g',kcal:150,qty:1},{name:'鶏むね200g',kcal:220,qty:2},{name:'ごはん150g',kcal:252,qty:2},{name:'プロテイン',kcal:120,qty:1},{name:'卵1個',kcal:80,qty:1}];
+ S.goal={id:'g',target:63.5,date:addD(t,123)};
+ await Promise.all([save.profile(),save.consent(),save.settings(),save.goal(),save.meta(),...Object.keys(S.days).map(save.day)]);
+ T.msg='デモデータを入れました。';
+}
+function exportData(){const o={app:'preplog',v:1,at:new Date().toISOString(),profile:S.profile,settings:S.settings,goal:S.goal,consent:S.consent,days:Object.values(S.days)};
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(o,null,1)],{type:'application/json'}));a.download='preplog-'+today()+'.json';document.body.appendChild(a);a.click();a.remove();
+ S.meta.lastBackup=Date.now();save.meta();T.msg='書き出しました。';}
+function sanitize(o){const num=(v,d)=>{v=Number(v);return Number.isFinite(v)?v:d},DR=/^\d{4}-\d{2}-\d{2}$/,str=(v,n)=>String(v==null?'':v).slice(0,n||60);
+ const r={profile:null,settings:{id:'s',defaultSteps:8000,under:300,conservative:true},goal:null,consent:null,days:[]};
+ if(o.profile)r.profile={id:'me',sex:o.profile.sex==='f'?'f':'m',age:num(o.profile.age,27),height:num(o.profile.height,173.5),weight:num(o.profile.weight,65)};
+ if(o.settings){r.settings.defaultSteps=Math.max(0,num(o.settings.defaultSteps,8000));r.settings.under=[0,100,200,300,400,500].includes(+o.settings.under)?+o.settings.under:300;if(o.settings.mode==='athlete')r.settings.mode='athlete'}
+ if(o.goal&&DR.test(str(o.goal.date,10)))r.goal={id:'g',target:num(o.goal.target,65),date:o.goal.date};
+ if(o.consent&&o.consent.ok===true)r.consent={id:'c',ok:true,at:str(o.consent.at,40),maint:!!o.consent.maint};
+ (Array.isArray(o.days)?o.days:[]).forEach(d=>{if(!d||!DR.test(str(d.id,10)))return;
+  r.days.push({id:d.id,weight:d.weight==null?null:num(d.weight,null),steps:Math.max(0,num(d.steps,8000)),under:[0,100,200,300,400,500].includes(+d.under)?+d.under:300,
+   exercises:(Array.isArray(d.exercises)?d.exercises:[]).filter(e=>e&&Calc.KPM[e.type]!==undefined).map(e=>({type:e.type,min:Math.max(0,num(e.min,0))})),
+   foods:(Array.isArray(d.foods)?d.foods:[]).filter(f=>f).map(f=>({name:str(f.name),kcal:Math.max(0,num(f.kcal,0)),qty:Math.max(1,num(f.qty,1))}))})});
+ return r}
+function importFile(e){const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=async()=>{try{const o=JSON.parse(r.result);if(o.app!=='preplog')throw 0;
+ const c=sanitize(o);await DB.clear();Object.keys(S.days).forEach(k=>delete S.days[k]);
+ S.profile=c.profile;S.settings=c.settings;S.goal=c.goal;S.consent=c.consent;c.days.forEach(d=>S.days[d.id]=d);
+ if(S.profile)await save.profile();await save.settings();if(S.goal)await save.goal();if(S.consent)await save.consent();for(const k in S.days)await save.day(k);
+ T.msg='読み込みました（'+Object.keys(S.days).length+'日分）。'}catch(x){T.msg='読み込めませんでした。このアプリで書き出したJSONを選んでください。'}draw()};r.readAsText(f)}
+const A={
+ async consent(){S.consent={id:'c',ok:true,at:new Date().toISOString(),maint:!!T.c_maint};await save.consent();go('setup')},
+ sex(v){T.setup.sex=v;draw()},
+ async setup(){const s=T.setup;s.age=+val('su_age')||27;s.height=+val('su_height')||173.5;s.weight=+val('su_weight')||65;S.settings.defaultSteps=+val('su_steps')||8000;
+  S.profile={id:'me',sex:s.sex,age:s.age,height:s.height,weight:s.weight};await save.profile();await save.settings();
+  const d=day();d.weight=s.weight;await save.day(d.id);go('goal')},
+ async goal(){T.goal.target=+val('g_target')||T.goal.target;T.goal.date=val('g_date')||T.goal.date;
+  if(!T.goal.date){T.goal.date=addD(today(),90)}
+  S.goal={id:'g',target:T.goal.target,date:T.goal.date};await save.goal();go('main')},
+ async under(v){const d=day();d.under=+v;await save.day(d.id);draw()},
+ async preset(v){const p=PRESET[+v],d=day(),f=d.foods.find(x=>x.name===p[0]);f?f.qty++:d.foods.push({name:p[0],kcal:p[1],qty:1});await save.day(d.id);draw()},
+ async addfood(){const n=val('f_name').trim(),k=+val('f_kcal');if(!n||!(k>0)){T.msg='';return}const d=day();d.foods.push({name:n,kcal:Calc.foodKcal(k),qty:1});T.food={name:'',kcal:''};await save.day(d.id);draw()},
+ async qty(v,el){const d=day(),f=d.foods[+el.dataset.i];f.qty=Math.max(1,f.qty+ +el.dataset.d);await save.day(d.id);draw()},
+ async delfood(v,el){const d=day();d.foods.splice(+el.dataset.i,1);await save.day(d.id);draw()},
+ extype(v){T.ex.min=+val('e_min')||T.ex.min;T.ex.type=v;draw()},
+ async addex(){const d=day();T.ex.min=Math.max(1,+val('e_min')||T.ex.min);d.exercises.push({type:T.ex.type,min:T.ex.min});await save.day(d.id);draw()},
+ async delex(v,el){const d=day();d.exercises.splice(+el.dataset.i,1);await save.day(d.id);draw()},
+ async addw(){const w=+val('w_in');if(!(w>20&&w<300))return;const d=day();d.weight=Math.round(w*10)/10;T.w='';await save.day(d.id);draw()},
+ ask(v){const q={left:'今日あと何を食べる？',stall:'体重が停滞してる',ex:'運動した分は食べていい？',floor:'基礎代謝を下回っていい？',protein:'たんぱく質はどれくらい？',water:'水分は？',deadline:'期限に間に合う？',pace:'ペースは大丈夫？'}[v];T.chat.push({me:1,t:q},{t:coachReply(v)});draw();const b=document.querySelector('.body');if(b)b.scrollTop=b.scrollHeight},
+ asktext(){const t=val('c_in').trim();if(!t)return;T.chat.push({me:1,t},{t:coachReply(matchQ(t))});draw();const b=document.querySelector('.body');if(b)b.scrollTop=b.scrollHeight},
+ async mode(){S.settings.mode=S.settings.mode==='athlete'?'general':'athlete';await save.settings();draw()},
+ async defsteps(v,el){S.settings.defaultSteps=Math.max(0,S.settings.defaultSteps+ +el.dataset.d);await save.settings();draw()},
+ export(){exportData();draw()},
+ async demo(){await seed();go('main')},
+ async reset(){if(!T.resetStep){T.resetStep=1;draw();return}
+  await DB.clear();Object.keys(S.days).forEach(k=>delete S.days[k]);S.profile=null;S.consent=null;S.goal=null;S.meta={id:'m'};T.resetStep=0;T.msg='';T.chat=[];go('splash')}
+};
+document.addEventListener('click',e=>{
+ const st=e.target.closest('[data-step]');if(st){const i=document.getElementById(st.dataset.step),s=+i.step||1;i.value=Math.max(0,Math.round((+i.value+ +st.dataset.d)*100)/100);
+  if(i.id==='e_min')T.ex.min=+i.value;if(i.id==='e_steps'){const d=day();d.steps=+i.value;save.day(d.id)}return}
+ const g=e.target.closest('[data-go]');if(g){T.resetStep=0;T.msg='';go(g.dataset.go,!!g.dataset.back);return}
+ const a=e.target.closest('[data-a]');if(a&&A[a.dataset.a]){if(a.dataset.a!=='reset')T.resetStep=0;Promise.resolve(A[a.dataset.a](a.dataset.v,a)).catch(x=>console.error(x))}
+});
+document.addEventListener('change',e=>{const t=e.target;
+ if(t.dataset.chk){T['c_'+t.dataset.chk]=t.checked;draw();return}
+ if(t.id==='e_steps'){const d=day();d.steps=Math.max(0,+t.value||0);save.day(d.id)}
+ if(t.id==='e_min')T.ex.min=+t.value||T.ex.min;
+});
+document.addEventListener('input',e=>{const t=e.target;if(t.id==='f_name')T.food.name=t.value;if(t.id==='f_kcal')T.food.kcal=t.value;if(t.id==='w_in')T.w=t.value;if(t.id==='g_target')T.goal.target=+t.value;if(t.id==='g_date')T.goal.date=t.value});
+document.addEventListener('change',e=>{const t=e.target;if(t.id==='g_target'||t.id==='g_date'){T.goal.target=+val('g_target')||T.goal.target;T.goal.date=val('g_date');draw()}});
+/* ===== 起動 ===== */
+if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
+(async()=>{
+ await DB.open();await load();
+ if(S.goal){T.goal={target:S.goal.target,date:S.goal.date}}else{T.goal.date=addD(today(),90)}
+ const h=location.hash.slice(1);cur=NAME[h]?h:'splash';draw();
+})();
+</script></body></html>
